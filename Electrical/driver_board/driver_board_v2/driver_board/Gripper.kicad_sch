@@ -5,7 +5,7 @@
 	(uuid "916997f2-f696-404f-ae4d-f50de9446ad5")
 	(paper "A4")
 	(lib_symbols
-		(symbol "Connector:Conn_01x03_Pin"
+		(symbol "Connector:Conn_01x04_Pin"
 			(pin_names
 				(offset 1.016)
 				(hide yes)
@@ -25,8 +25,8 @@
 					)
 				)
 			)
-			(property "Value" "Conn_01x03_Pin"
-				(at 0 -5.08 0)
+			(property "Value" "Conn_01x04_Pin"
+				(at 0 -7.62 0)
 				(show_name no)
 				(do_not_autoplace no)
 				(effects
@@ -57,7 +57,7 @@
 					)
 				)
 			)
-			(property "Description" "Generic connector, single row, 01x03, script generated"
+			(property "Description" "Generic connector, single row, 01x04, script generated"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -100,7 +100,7 @@
 					)
 				)
 			)
-			(symbol "Conn_01x03_Pin_1_1"
+			(symbol "Conn_01x04_Pin_1_1"
 				(rectangle
 					(start 0.8636 2.667)
 					(end 0 2.413)
@@ -126,6 +126,17 @@
 				(rectangle
 					(start 0.8636 -2.413)
 					(end 0 -2.667)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+				(rectangle
+					(start 0.8636 -4.953)
+					(end 0 -5.207)
 					(stroke
 						(width 0.1524)
 						(type default)
@@ -161,6 +172,18 @@
 				(polyline
 					(pts
 						(xy 1.27 -2.54) (xy 0.8636 -2.54)
+					)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.27 -5.08) (xy 0.8636 -5.08)
 					)
 					(stroke
 						(width 0.1524)
@@ -217,6 +240,24 @@
 						)
 					)
 					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 5.08 -5.08 180)
+					(length 3.81)
+					(name "Pin_4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "4"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -484,7 +525,7 @@
 	)
 	(rectangle
 		(start 99.06 81.28)
-		(end 144.78 101.6)
+		(end 144.78 104.14)
 		(stroke
 			(width 0)
 			(type dash)
@@ -496,7 +537,7 @@
 	)
 	(text "Servo for Gripper\n"
 		(exclude_from_sim no)
-		(at 109.22 99.06 0)
+		(at 108.458 102.616 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -514,7 +555,7 @@
 		)
 		(uuid "268e326e-ee5d-475e-925a-8142959b0e05")
 	)
-	(global_label "CAN"
+	(global_label "CAN2H"
 		(shape input)
 		(at 119.38 93.98 180)
 		(fields_autoplaced yes)
@@ -524,9 +565,33 @@
 			)
 			(justify right)
 		)
-		(uuid "9892d08a-02af-4e52-957b-c7f9a389534e")
+		(uuid "7c0b1095-9abc-40b4-8e5b-8d6edfaab23a")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 112.7057 93.98 0)
+			(at 110.1657 93.98 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+	)
+	(global_label "CAN2L"
+		(shape input)
+		(at 119.38 96.52 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "f7f50c62-58e0-4af8-aca1-b70aea66064b")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 110.4681 96.52 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -617,8 +682,8 @@
 		)
 	)
 	(symbol
-		(lib_id "Connector:Conn_01x03_Pin")
-		(at 124.46 91.44 180)
+		(lib_id "Connector:Conn_01x04_Pin")
+		(at 124.46 93.98 180)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -627,9 +692,9 @@
 		(in_pos_files yes)
 		(dnp no)
 		(fields_autoplaced yes)
-		(uuid "562e913e-46a9-46d9-b5f5-9d22de67a868")
+		(uuid "814a4fea-e702-4957-85c5-052fcdd05348")
 		(property "Reference" "J12"
-			(at 125.73 90.1699 0)
+			(at 125.73 91.4399 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -639,8 +704,8 @@
 				(justify right)
 			)
 		)
-		(property "Value" "Conn_01x03_Pin"
-			(at 125.73 92.7099 0)
+		(property "Value" "Conn_01x04_Pin"
+			(at 125.73 93.9799 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -651,7 +716,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 124.46 91.44 0)
+			(at 124.46 93.98 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -662,7 +727,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 124.46 91.44 0)
+			(at 124.46 93.98 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -672,8 +737,8 @@
 				)
 			)
 		)
-		(property "Description" "Generic connector, single row, 01x03, script generated"
-			(at 124.46 91.44 0)
+		(property "Description" "Generic connector, single row, 01x04, script generated"
+			(at 124.46 93.98 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -684,13 +749,16 @@
 			)
 		)
 		(pin "1"
-			(uuid "c71b591d-3248-43cd-aaf8-53e166909339")
+			(uuid "219b46b6-93ae-4b36-b3a2-f4de05625fa0")
 		)
 		(pin "3"
-			(uuid "c408ba70-ccfd-44e4-a144-5c35eca80c0e")
+			(uuid "e1feffb9-3ac8-44ee-b0a6-d896b43f1e46")
+		)
+		(pin "4"
+			(uuid "98bc1d8d-c644-47d1-819c-f535a49b1d13")
 		)
 		(pin "2"
-			(uuid "525da0ef-459d-461b-9e9c-6da80acc945e")
+			(uuid "daf6d601-552d-4acf-be32-567a89810bb1")
 		)
 		(instances
 			(project "driver_board"
