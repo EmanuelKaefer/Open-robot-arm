@@ -16,6 +16,8 @@ and checks after each goal that /joint_states really arrived there.
 Start first:  python3 Software/test_codes/stm_sim/stm_sim.py -v
               ros2 launch arm_hardware hw_test.launch.py
 Then:         ros2 run arm_hardware test_trajectory.py [--target 0.3] [--duration 3.0]
+O.R.A config: ros2 launch ora_moveit_config real.launch.py port:=/tmp/ttySTM rviz:=false
+              ros2 run arm_hardware test_trajectory.py --joints joint_1 joint_2 joint_3 joint_4 joint_5 joint_6
 
 Exit code 0 = PASS, 1 = FAIL.
 """
@@ -39,8 +41,9 @@ ACTION = '/arm_controller/follow_joint_trajectory'
 
 class TrajectoryTest(Node):
 
-    def __init__(self):
+    def __init__(self, joints):
         super().__init__('test_trajectory')
+        self.joints = joints
         self.client = ActionClient(self, FollowJointTrajectory, ACTION)
         self.joint_state = None
         self.create_subscription(JointState, '/joint_states', self._on_js, 10)
@@ -56,10 +59,10 @@ class TrajectoryTest(Node):
     def move(self, target, duration):
         """Move all joints to target [rad] in duration [s]. Return the result error_code."""
         goal = FollowJointTrajectory.Goal()
-        goal.trajectory.joint_names = JOINTS
+        goal.trajectory.joint_names = self.joints
         point = JointTrajectoryPoint()
-        point.positions = [target] * len(JOINTS)
-        point.velocities = [0.0] * len(JOINTS)
+        point.positions = [target] * len(self.joints)
+        point.velocities = [0.0] * len(self.joints)
         point.time_from_start = Duration(sec=int(duration),
                                          nanosec=int((duration % 1) * 1e9))
         goal.trajectory.points = [point]
@@ -84,7 +87,7 @@ class TrajectoryTest(Node):
             self.get_logger().error('no /joint_states received')
             return False
         ok = True
-        for j in JOINTS:
+        for j in self.joints:
             pos = self.joint_state.get(j)
             if pos is None or abs(pos - target) > tol:
                 self.get_logger().error(f'{j}: {pos} rad, expected {target} +- {tol}')
@@ -98,13 +101,15 @@ def main():
     ap.add_argument('--target', type=float, default=0.3, help='rad (default 0.3)')
     ap.add_argument('--duration', type=float, default=3.0, help='s per move (default 3)')
     ap.add_argument('--tol', type=float, default=1e-3, help='rad (default 1e-3)')
+    ap.add_argument('--joints', nargs='+', default=JOINTS,
+                    help='joint names (default: the hw_test.launch.py joints)')
     args = ap.parse_args(rclpy.utilities.remove_ros_args(sys.argv)[1:])
 
     rclpy.init()
-    node = TrajectoryTest()
+    node = TrajectoryTest(args.joints)
     try:
         if not node.client.wait_for_server(timeout_sec=10.0):
-            node.get_logger().error(f'{ACTION} not available - is hw_test.launch.py running?')
+            node.get_logger().error(f'{ACTION} not available - is hw_test.launch.py / real.launch.py running?')
             return 1
 
         passed = True

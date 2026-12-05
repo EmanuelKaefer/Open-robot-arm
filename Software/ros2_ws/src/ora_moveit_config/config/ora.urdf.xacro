@@ -1,0 +1,30 @@
+<?xml version="1.0"?>
+<!-- O.R.A for MoveIt: kinematics from ora_description + ros2_control (ArmSystem or mock).
+     Args (set by the launch files via MoveItConfigsBuilder mappings):
+       use_mock_hardware  true  = mock_components/GenericSystem (demo.launch.py)
+                          false = arm_hardware/ArmSystem over UART (real.launch.py)
+       port               serial port of the STM driver board -->
+<robot name="ora" xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:arg name="initial_positions_file" default="initial_positions.yaml"/>
+  <xacro:arg name="use_mock_hardware" default="true"/>
+  <xacro:arg name="port" default="/dev/ttyACM0"/>
+
+  <xacro:include filename="$(find ora_description)/urdf/ora.xacro"/>
+  <xacro:include filename="ora.ros2_control.xacro"/>
+
+  <!-- world as root: no SRDF virtual joint / static TF needed, and KDL does not
+       complain about a root link with inertia -->
+  <link name="world"/>
+  <joint name="world_joint" type="fixed">
+    <parent link="world"/>
+    <child link="base_link"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </joint>
+
+  <xacro:ora_arm prefix=""/>
+
+  <xacro:ora_moveit_ros2_control
+      initial_positions_file="$(arg initial_positions_file)"
+      use_mock_hardware="$(arg use_mock_hardware)"
+      port="$(arg port)"/>
+</robot>

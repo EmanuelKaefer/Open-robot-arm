@@ -1,0 +1,10 @@
+moveit_setup_assistant_config:
+  urdf:
+    package: ora_moveit_config
+    relative_path: config/ora.urdf.xacro
+  srdf:
+    relative_path: config/ora.srdf
+  package_settings:
+    author_name: Matteo Gassler
+    author_email: 232087929+MatteoGassler@users.noreply.github.com
+    generated_timestamp: 1796064000

@@ -1,0 +1,47 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:macro name="ora_joint_if" params="name">
+    <joint name="${name}">
+      <command_interface name="position"/>
+      <state_interface name="position"><param name="initial_value">0.0</param></state_interface>
+      <state_interface name="velocity"/>
+    </joint>
+  </xacro:macro>
+
+  <xacro:macro name="ora_ros2_control" params="prefix plugin">
+    <ros2_control name="ORA" type="system">
+      <hardware>
+        <plugin>${plugin}</plugin>
+      </hardware>
+      <xacro:ora_joint_if name="${prefix}joint_1"/>
+      <xacro:ora_joint_if name="${prefix}joint_2"/>
+      <xacro:ora_joint_if name="${prefix}joint_3"/>
+      <xacro:ora_joint_if name="${prefix}joint_4"/>
+      <xacro:ora_joint_if name="${prefix}joint_5"/>
+      <xacro:ora_joint_if name="${prefix}joint_6"/>
+      <xacro:ora_joint_if name="${prefix}gripper_left_joint"/>
+
+      <!-- Wrist differential: two steppers drive joint_5 (pitch) and joint_6 (roll).
+           Used by your own hardware interface via transmission_interface; mock hardware ignores it.
+           actuator reduction 3 = HTD3M 16T -> 48T belt stage.
+           joint_6 reduction: set to z_side_gear / z_pinion if the bevel gears are not 1:1. -->
+      <transmission name="${prefix}wrist_differential">
+        <plugin>transmission_interface/DifferentialTransmission</plugin>
+        <actuator name="${prefix}wrist_motor_a" role="actuator1">
+          <mechanical_reduction>3.0</mechanical_reduction>
+        </actuator>
+        <actuator name="${prefix}wrist_motor_b" role="actuator2">
+          <mechanical_reduction>3.0</mechanical_reduction>
+        </actuator>
+        <joint name="${prefix}joint_5" role="joint1">
+          <offset>0.0</offset>
+          <mechanical_reduction>1.0</mechanical_reduction>
+        </joint>
+        <joint name="${prefix}joint_6" role="joint2">
+          <offset>0.0</offset>
+          <mechanical_reduction>1.0</mechanical_reduction>
+        </joint>
+      </transmission>
+    </ros2_control>
+  </xacro:macro>
+</robot>

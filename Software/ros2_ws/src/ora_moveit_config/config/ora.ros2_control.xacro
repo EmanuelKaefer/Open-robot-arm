@@ -1,0 +1,65 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- One arm joint: parameters for arm_hardware/ArmSystem (ignored by mock_components) -->
+  <xacro:macro name="ora_arm_joint" params="joint axis initial_positions">
+    <joint name="${joint}">
+      <param name="axis">${axis}</param>              <!-- STM axis 0..5 = TMC slot 1..6 -->
+      <param name="gear_ratio">20.0</param>          <!-- placeholder, measure per axis! -->
+      <param name="direction">1</param>
+      <param name="max_velocity">1.0</param>         <!-- rad/s, >= joint_limits.yaml -->
+      <param name="max_acceleration">2.0</param>     <!-- rad/s^2 -->
+      <command_interface name="position"/>
+      <state_interface name="position">
+        <param name="initial_value">${initial_positions[joint]}</param>
+      </state_interface>
+      <state_interface name="velocity"/>
+    </joint>
+  </xacro:macro>
+
+  <xacro:macro name="ora_moveit_ros2_control" params="initial_positions_file use_mock_hardware port">
+    <xacro:property name="initial_positions"
+                    value="${xacro.load_yaml(initial_positions_file)['initial_positions']}"/>
+
+    <!-- Arm: 6 joints on the STM driver board -->
+    <ros2_control name="ArmSystem" type="system">
+      <hardware>
+        <xacro:if value="${use_mock_hardware}">
+          <plugin>mock_components/GenericSystem</plugin>
+        </xacro:if>
+        <xacro:unless value="${use_mock_hardware}">
+          <plugin>arm_hardware/ArmSystem</plugin>
+          <param name="port">${port}</param>
+          <param name="baudrate">115200</param>
+          <param name="period_ms">10</param>
+          <param name="set_zero_on_activate">true</param>
+        </xacro:unless>
+      </hardware>
+      <!-- TODO wrist differential: joint_5 (pitch) and joint_6 (roll) are driven together by two
+           steppers. ArmSystem does not couple them yet, here each joint is still one motor.
+           Needs the bevel gear tooth counts (see ora_description README). -->
+      <xacro:ora_arm_joint joint="joint_1" axis="0" initial_positions="${initial_positions}"/>
+      <xacro:ora_arm_joint joint="joint_2" axis="1" initial_positions="${initial_positions}"/>
+      <xacro:ora_arm_joint joint="joint_3" axis="2" initial_positions="${initial_positions}"/>
+      <xacro:ora_arm_joint joint="joint_4" axis="3" initial_positions="${initial_positions}"/>
+      <xacro:ora_arm_joint joint="joint_5" axis="4" initial_positions="${initial_positions}"/>
+      <xacro:ora_arm_joint joint="joint_6" axis="5" initial_positions="${initial_positions}"/>
+    </ros2_control>
+
+    <!-- Gripper: always mock for now (no gripper motor in the STM protocol, which has 6 axes).
+         gripper_right_joint is a URDF mimic of gripper_left_joint, robot_state_publisher and
+         MoveIt compute it, so it is not listed here. -->
+    <ros2_control name="GripperSystem" type="system">
+      <hardware>
+        <plugin>mock_components/GenericSystem</plugin>
+      </hardware>
+      <joint name="gripper_left_joint">
+        <command_interface name="position"/>
+        <state_interface name="position">
+          <param name="initial_value">${initial_positions['gripper_left_joint']}</param>
+        </state_interface>
+        <state_interface name="velocity"/>
+      </joint>
+    </ros2_control>
+  </xacro:macro>
+</robot>

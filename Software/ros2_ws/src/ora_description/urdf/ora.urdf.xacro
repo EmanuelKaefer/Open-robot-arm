@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<robot name="ora" xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:arg name="prefix" default=""/>
+  <xacro:arg name="use_ros2_control" default="false"/>
+  <xacro:arg name="hardware_plugin" default="mock_components/GenericSystem"/>
+
+  <xacro:include filename="ora.xacro"/>
+  <xacro:include filename="ora.ros2_control.xacro"/>
+
+  <link name="world"/>
+  <joint name="world_joint" type="fixed">
+    <parent link="world"/>
+    <child link="$(arg prefix)base_link"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </joint>
+
+  <xacro:ora_arm prefix="$(arg prefix)"/>
+
+  <xacro:if value="$(arg use_ros2_control)">
+    <xacro:ora_ros2_control prefix="$(arg prefix)" plugin="$(arg hardware_plugin)"/>
+  </xacro:if>
+</robot>

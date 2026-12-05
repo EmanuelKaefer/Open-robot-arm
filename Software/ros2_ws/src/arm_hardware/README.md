@@ -45,7 +45,7 @@ STM  -> STATE every 10 ms -> ArmSystem::read() -> state "<joint>/position", "<jo
 3. ✅ **`serial_port` and `test_sim_link`.** Start `stm_sim.py`, then run `colcon test`. Done when all `SimLink` tests pass.
 4. ✅ **`on_init`, `on_configure` and `read()`, with no sending.** Done when `/joint_states` shows the STM position (see "Read test" below).
 5. ✅ **`on_activate` and `write()`.** This step adds CONFIG, SETZERO, ENABLE 1 and streaming SETPOINTs. Done when the `SimArmSystem` tests pass and `test_trajectory.py` prints PASS.
-6. **Hook it into `robot_moveit_config`.** See the section below. Then drag the end effector in RViz and run Plan & Execute.
+6. **Hook it into MoveIt** (done: `ora_moveit_config`, see the section below). Then drag the end effector in RViz and run Plan & Execute.
 7. **LATER: homing.** Write `start_homing()`, then add the service node in `arm_control` (`home_service.py`).
 
 ## Environment (WSL2)
@@ -101,41 +101,28 @@ ros2 control set_hardware_component_state ArmSystem inactive
 ros2 control set_hardware_component_state ArmSystem active
 ```
 
-## Hooking it into robot_moveit_config (not done yet)
+## Used by ora_moveit_config
 
-1. **`config/robot_armV2SLDASM.ros2_control.xacro`:**
-   - Add a macro parameter `use_mock_hardware`.
-   - Use `<xacro:if>` to select `mock_components/GenericSystem` and `<xacro:unless>` to select `arm_hardware/ArmSystem`.
-   - Give `ArmSystem` these hardware params:
-     ```xml
-     <plugin>arm_hardware/ArmSystem</plugin>
-     <param name="port">/dev/ttyACM0</param>
-     <param name="baudrate">115200</param>
-     <param name="period_ms">10</param>
-     <param name="set_zero_on_activate">true</param>
-     ```
-   - Give each joint these params:
-     ```xml
-     <param name="axis">0</param>              <!-- STM axis 0..5 = TMC1..TMC6 -->
-     <param name="gear_ratio">20.0</param>     <!-- placeholder, measure per axis! -->
-     <param name="direction">1</param>
-     <param name="max_velocity">1.0</param>    <!-- rad/s, see joint_limits.yaml -->
-     <param name="max_acceleration">2.0</param><!-- rad/s^2 -->
-     ```
-2. **`config/robot_armV2SLDASM.urdf.xacro`:**
-   - Add `<xacro:arg name="use_mock_hardware" default="true"/>` and pass it into the macro.
-   - Rename `FakeSystem` to `ArmSystem`.
-3. **New file `launch/real.launch.py`:**
-   ```python
-   moveit_config = (MoveItConfigsBuilder("robot_armV2SLDASM", package_name="robot_moveit_config")
-                    .robot_description(mappings={"use_mock_hardware": "false"})
-                    .to_moveit_configs())
-   return generate_demo_launch(moveit_config)
-   ```
-4. **`package.xml`:** add `<exec_depend>arm_hardware</exec_depend>`.
-5. **`config/ros2_controllers.yaml`:**
-   - Keep `update_rate: 100`. This must match `period_ms = 10`, and `on_init` refuses anything else.
-   - Replace `open_loop_control: true` (deprecated in Jazzy) with `interpolate_from_desired_state: true`, as in `test/bringup/controllers.yaml`. The STATE position lags 3–4 periods behind the command.
+The MoveIt package `ora_moveit_config` (robot model from `ora_description`) loads ArmSystem:
+
+- `config/ora.ros2_control.xacro`: the `ArmSystem` block with the hardware params (port, baudrate,
+  period_ms, set_zero_on_activate) and per joint `axis`, `gear_ratio`, `direction`,
+  `max_velocity`, `max_acceleration`. `use_mock_hardware:=true` swaps in `mock_components/GenericSystem`.
+  The gripper is a separate mock `GripperSystem` (the STM protocol has 6 axes).
+- `config/ros2_controllers.yaml`: `update_rate: 100` (must match `period_ms = 10`, `on_init`
+  refuses anything else) and `interpolate_from_desired_state: true` (the STATE position lags
+  3-4 periods behind the command).
+- `launch/real.launch.py`: builds every part (rsp, move_group, ros2_control_node, spawners, RViz)
+  from one `MoveItConfigsBuilder` with `use_mock_hardware: false`. Do not use
+  `generate_demo_launch()` for this: it includes the package's separate launch files, which load
+  the config without the mappings and therefore always start the mock.
+
+```bash
+ARM_PORT=/dev/ttyACM0 ros2 launch ora_moveit_config real.launch.py
+# against stm_sim.py, without RViz:
+ros2 launch ora_moveit_config real.launch.py port:=/tmp/ttySTM rviz:=false
+ros2 run arm_hardware test_trajectory.py --joints joint_1 joint_2 joint_3 joint_4 joint_5 joint_6
+```
 
 ## What comes next
 
