@@ -32,6 +32,17 @@ include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/flags.cmake)
 include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/components.cmake)
 include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/files.cmake)
 
+# -fcyclomatic-complexity only exists in ST's GCC (gnu-tools-for-stm32, used by the
+# VS Code extension). cmake/flags.cmake is managed by CubeMX, so drop the flag here
+# when building with the upstream arm-none-eabi-gcc instead.
+include(CheckCCompilerFlag)
+check_c_compiler_flag(-fcyclomatic-complexity HAS_FCYCLOMATIC_COMPLEXITY)
+if(NOT HAS_FCYCLOMATIC_COMPLEXITY)
+  get_target_property(_compile_options ${PROJECT_NAME} COMPILE_OPTIONS)
+  list(REMOVE_ITEM _compile_options -fcyclomatic-complexity)
+  set_target_properties(${PROJECT_NAME} PROPERTIES COMPILE_OPTIONS "${_compile_options}")
+endif()
+
 # Add sources to executable/library
 target_sources(${PROJECT_NAME} PRIVATE
   # User defined sources
